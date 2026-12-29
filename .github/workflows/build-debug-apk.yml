@@ -37,7 +37,6 @@ jobs:
           "$SDK_BIN" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" || \
             "$SDK_BIN" "platform-tools" "platforms;android-37" "build-tools;37.0.0" || \
             "$SDK_BIN" --channel=1 "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" || true
-          ls -la "$SDK_ROOT/platforms/" "$SDK_ROOT/build-tools/" || true
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -49,14 +48,27 @@ jobs:
             if [ -f debug.keystore.base64 ]; then
               tr -d '\r\n' < debug.keystore.base64 | base64 -d > debug.keystore
             else
-              echo "ERROR: debug.keystore and debug.keystore.base64 are both missing." >&2
-              exit 1
+              echo "Generating CI debug keystore (AI Studio excludes keystore files from GitHub sync)..."
+              keytool -genkeypair -v \
+                -keystore debug.keystore \
+                -storepass android \
+                -alias androiddebugkey \
+                -keypass android \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
             fi
           fi
           if [ ! -f .env ] && [ -f .env.example ]; then
             cp .env.example .env
           fi
-          ls -lh debug.keystore app/google-services.json
+          ls -lh debug.keystore
+          if [ -f app/google-services.json ]; then
+            ls -lh app/google-services.json
+          else
+            echo "WARNING: app/google-services.json not present in repo checkout."
+          fi
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew

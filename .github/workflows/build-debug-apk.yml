@@ -41,8 +41,10 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Prepare debug keystore and env file
+      - name: Prepare debug keystore, google-services.json, and env file
         shell: bash
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           if [ ! -f debug.keystore ]; then
             if [ -f debug.keystore.base64 ]; then
@@ -60,21 +62,41 @@ jobs:
                 -dname "CN=Android Debug,O=Android,C=US"
             fi
           fi
+          if [ ! -f app/google-services.json ] && [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            echo "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          fi
           if [ ! -f .env ] && [ -f .env.example ]; then
             cp .env.example .env
           fi
+          echo "=== Diagnostics ==="
+          free -h || true
+          df -h . || true
           ls -lh debug.keystore
           if [ -f app/google-services.json ]; then
             ls -lh app/google-services.json
           else
-            echo "WARNING: app/google-services.json not present in repo checkout."
+            echo "WARNING: app/google-services.json is missing from the GitHub checkout! Add it to the repo or as GOOGLE_SERVICES_JSON secret."
           fi
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
 
       - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleDebug \
+            --no-daemon \
+            --no-configuration-cache \
+            -Dorg.gradle.workers.max=2 \
+            -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8" \
+            -Dkotlin.compiler.execution.strategy=daemon 2>&1 | tee /tmp/gradle-build.log
+          EXIT_CODE=$?
+          if [ "$EXIT_CODE" -ne 0 ]; then
+            echo "=== FAILURE SUMMARY ==="
+            grep -n -C 5 -E "FAILURE:|What went wrong:|e: file://|Execution failed for task|OutOfMemoryError" /tmp/gradle-build.log | tail -n 80 || true
+            exit "$EXIT_CODE"
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

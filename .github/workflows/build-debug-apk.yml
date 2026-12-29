@@ -21,27 +21,33 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Accept Android SDK licenses and install required SDK
+      - name: Set up Android SDK 37.0
         shell: bash
         run: |
-          SDK_BIN="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/cmdline-tools/latest/bin/sdkmanager"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDK_BIN="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           if [ ! -x "$SDK_BIN" ]; then
-            SDK_BIN="$(find "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1)"
+            SDK_BIN="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1)"
           fi
           echo "Using sdkmanager: $SDK_BIN"
           set +o pipefail
           yes | "$SDK_BIN" --licenses > /dev/null || true
-          "$SDK_BIN" "platform-tools" "platforms;android-37" "build-tools;37.0.0" || \
-            "$SDK_BIN" "platform-tools" "platforms;android-37.0" || true
+          "$SDK_BIN" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" || \
+            "$SDK_BIN" "platform-tools" "platforms;android-37" "build-tools;37.0.0" || \
+            "$SDK_BIN" --channel=1 "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" || true
+          ls -la "$SDK_ROOT/platforms/" "$SDK_ROOT/build-tools/" || true
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Prepare debug keystore and env file
+        shell: bash
         run: |
           if [ ! -f debug.keystore ]; then
             if [ -f debug.keystore.base64 ]; then
-              base64 -d debug.keystore.base64 > debug.keystore
+              tr -d '\r\n' < debug.keystore.base64 | base64 -d > debug.keystore
             else
               echo "ERROR: debug.keystore and debug.keystore.base64 are both missing." >&2
               exit 1
@@ -50,6 +56,7 @@ jobs:
           if [ ! -f .env ] && [ -f .env.example ]; then
             cp .env.example .env
           fi
+          ls -lh debug.keystore app/google-services.json
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew

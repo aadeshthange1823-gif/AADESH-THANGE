@@ -1,0 +1,6 @@
+{
+  "name": "Seagull Finance",
+  "description": "Seagull Enterprise Private Finance Customer App with optional AI Vehicle Valuation System, loan enquiry workflow, and Admin PDF reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

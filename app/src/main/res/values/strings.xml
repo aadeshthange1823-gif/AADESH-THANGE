@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Seagull Finance</string>
+    <string name="brand_title">Seagull Enterprise</string>
+    <string name="brand_subtitle">Private Finance Customer Portal</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_enquiry">Enquiry</string>
+    <string name="nav_my_enquiries">My Enquiries</string>
+    <string name="nav_admin">Admin</string>
+    <string name="valuation_disclaimer">All valuation results are estimates, not guaranteed offers or approvals. Final valuation and finance eligibility must be verified by the company\'s authorized team.</string>
+    <string name="existing_loan_disclaimer">Existing outstanding loan liabilities are shown separately. The 50% indicative amount is NOT a guaranteed disbursement; Seagull Enterprise\'s authorized team evaluates existing liabilities and eligibility independently.</string>
+    <string name="manual_valuation_required">Manual Valuation Required</string>
+    <string name="data_source_unavailable">Live market-price data provider unavailable. AI visual identification completed; Manual Valuation Required by authorized team.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+</resources>

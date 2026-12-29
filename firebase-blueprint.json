@@ -1,0 +1,101 @@
+{
+  "entities": {
+    "VehicleEnquiry": {
+      "title": "Vehicle Finance Enquiry",
+      "description": "Customer vehicle finance enquiry with optional existing loan details, optional AI vehicle identification, market valuation summary, and admin review status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated customer Firebase UID" },
+        "referenceCode": { "type": "string", "description": "Human-readable enquiry reference code" },
+        "customerName": { "type": "string", "description": "Full name of the applicant" },
+        "customerPhone": { "type": "string", "description": "Contact phone number" },
+        "customerEmail": { "type": "string", "description": "Optional applicant email" },
+        "customerCity": { "type": "string", "description": "Optional city or branch location" },
+        "financeType": { "type": "string", "description": "Type of vehicle finance enquiry" },
+        "vehicleSummary": { "type": "string", "description": "Optional vehicle description entered by customer" },
+        "notes": { "type": "string", "description": "Optional customer remarks" },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "UNDER_REVIEW", "MANUAL_VALUATION_REQUIRED", "APPROVED", "REJECTED"],
+          "description": "Workflow review status"
+        },
+        "valuationIncluded": { "type": "boolean", "description": "Whether the optional AI Vehicle Valuation System section was used" },
+        "existingLoanStatus": {
+          "type": "string",
+          "enum": ["NOT_SPECIFIED", "YES", "NO"],
+          "description": "Whether the vehicle has an existing active loan"
+        },
+        "existingLoanAmount": { "type": "number", "description": "Optional current outstanding loan balance" },
+        "existingLenderName": { "type": "string", "description": "Optional bank or finance company name" },
+        "manufacturingYear": { "type": "integer", "description": "Optional manufacturing year entered by customer" },
+        "kilometresDriven": { "type": "integer", "description": "Optional odometer reading entered by customer" },
+        "customerCondition": { "type": "string", "description": "Optional condition selected by customer" },
+        "aiBrand": { "type": "string", "description": "AI-identified vehicle brand" },
+        "aiModel": { "type": "string", "description": "AI-identified vehicle model" },
+        "aiVariant": { "type": "string", "description": "AI-identified vehicle variant if identifiable" },
+        "aiCondition": { "type": "string", "description": "Approximate vehicle condition" },
+        "aiOdometerReading": { "type": "string", "description": "Visible odometer reading from photo if legible" },
+        "aiConfidence": { "type": "string", "description": "AI visual recognition confidence level" },
+        "aiNotes": { "type": "string", "description": "AI visual inspection summary notes" },
+        "valuationDate": { "type": "string", "description": "Date of valuation estimate" },
+        "valuationStatus": {
+          "type": "string",
+          "enum": ["NOT_REQUESTED", "MANUAL_REQUIRED", "VERIFIED_ADMIN", "LIVE_API"],
+          "description": "Source verification state of market valuation"
+        },
+        "estimatedMarketValue": { "type": "number", "description": "Option 1 estimated full vehicle market valuation" },
+        "estimatedPriceMin": { "type": "number", "description": "Estimated market price range minimum" },
+        "estimatedPriceMax": { "type": "number", "description": "Estimated market price range maximum" },
+        "potentialFinanceAmount50": { "type": "number", "description": "Option 2 indicative 50% potential finance amount" },
+        "valuationConfidence": { "type": "string", "description": "Confidence level of valuation" },
+        "valuationDataSource": { "type": "string", "description": "Market data source or manual review note" },
+        "photoCount": { "type": "integer", "description": "Number of attached vehicle photographs" },
+        "adminRemarks": { "type": "string", "description": "Authorized admin team review remarks" },
+        "reviewedByEmail": { "type": "string", "description": "Email of reviewing admin" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "referenceCode",
+        "customerName",
+        "customerPhone",
+        "financeType",
+        "status",
+        "valuationIncluded",
+        "existingLoanStatus",
+        "photoCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EnquiryPhoto": {
+      "title": "Enquiry Vehicle Photo",
+      "description": "Compressed vehicle photograph thumbnail and slot metadata stored for inspection and admin review.",
+      "type": "object",
+      "properties": {
+        "ownerUserId": { "type": "string", "description": "Denormalized customer Firebase UID matching parent enquiry" },
+        "slot": {
+          "type": "string",
+          "enum": ["FRONT", "REAR", "SIDE", "ODOMETER", "ADDITIONAL"],
+          "description": "Vehicle photograph angle slot"
+        },
+        "label": { "type": "string", "description": "Display label for the photo" },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png"], "description": "Image MIME type" },
+        "thumbnailBase64": { "type": "string", "description": "Compressed JPEG/PNG Base64 thumbnail preview (<=120KB)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["ownerUserId", "slot", "label", "mimeType", "thumbnailBase64", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/VehicleEnquiry" },
+      "description": "Top-level collection storing customer vehicle finance enquiries and optional AI valuation assessments."
+    },
+    "/enquiries/{enquiryId}/photos/{photoId}": {
+      "schema": { "$ref": "#/entities/EnquiryPhoto" },
+      "description": "Subcollection storing compressed inspection photo thumbnails for an enquiry."
+    }
+  }
+}

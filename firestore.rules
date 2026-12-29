@@ -1,0 +1,159 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'aadeshthange1823@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidEnquiry(d) {
+      return d.userId is string && d.userId.size() > 0 && d.userId.size() <= 128 &&
+        d.referenceCode is string && d.referenceCode.size() >= 3 && d.referenceCode.size() <= 32 &&
+        d.customerName is string && d.customerName.size() >= 1 && d.customerName.size() <= 120 &&
+        d.customerPhone is string && d.customerPhone.size() >= 5 && d.customerPhone.size() <= 24 &&
+        d.financeType is string && d.financeType.size() >= 1 && d.financeType.size() <= 60 &&
+        d.status in ['PENDING', 'UNDER_REVIEW', 'MANUAL_VALUATION_REQUIRED', 'APPROVED', 'REJECTED'] &&
+        d.valuationIncluded is bool &&
+        d.existingLoanStatus in ['NOT_SPECIFIED', 'YES', 'NO'] &&
+        d.photoCount is int && d.photoCount >= 0 && d.photoCount <= 8 &&
+        d.createdAt is timestamp && d.createdAt <= request.time &&
+        d.updatedAt is timestamp && d.updatedAt <= request.time &&
+        (!('customerEmail' in d) || (d.customerEmail is string && d.customerEmail.size() <= 160)) &&
+        (!('customerCity' in d) || (d.customerCity is string && d.customerCity.size() <= 100)) &&
+        (!('vehicleSummary' in d) || (d.vehicleSummary is string && d.vehicleSummary.size() <= 200)) &&
+        (!('notes' in d) || (d.notes is string && d.notes.size() <= 1000)) &&
+        (!('existingLoanAmount' in d) || (d.existingLoanAmount is number && d.existingLoanAmount >= 0 && d.existingLoanAmount <= 500000000)) &&
+        (!('existingLenderName' in d) || (d.existingLenderName is string && d.existingLenderName.size() <= 120)) &&
+        (!('manufacturingYear' in d) || (d.manufacturingYear is int && d.manufacturingYear >= 1980 && d.manufacturingYear <= 2030)) &&
+        (!('kilometresDriven' in d) || (d.kilometresDriven is int && d.kilometresDriven >= 0 && d.kilometresDriven <= 5000000)) &&
+        (!('customerCondition' in d) || (d.customerCondition is string && d.customerCondition.size() <= 40)) &&
+        (!('aiBrand' in d) || (d.aiBrand is string && d.aiBrand.size() <= 80)) &&
+        (!('aiModel' in d) || (d.aiModel is string && d.aiModel.size() <= 100)) &&
+        (!('aiVariant' in d) || (d.aiVariant is string && d.aiVariant.size() <= 100)) &&
+        (!('aiCondition' in d) || (d.aiCondition is string && d.aiCondition.size() <= 60)) &&
+        (!('aiOdometerReading' in d) || (d.aiOdometerReading is string && d.aiOdometerReading.size() <= 60)) &&
+        (!('aiConfidence' in d) || (d.aiConfidence is string && d.aiConfidence.size() <= 40)) &&
+        (!('aiNotes' in d) || (d.aiNotes is string && d.aiNotes.size() <= 1200)) &&
+        (!('valuationDate' in d) || (d.valuationDate is string && d.valuationDate.size() <= 40)) &&
+        (!('valuationStatus' in d) || d.valuationStatus in ['NOT_REQUESTED', 'MANUAL_REQUIRED', 'VERIFIED_ADMIN', 'LIVE_API']) &&
+        (!('estimatedMarketValue' in d) || (d.estimatedMarketValue is number && d.estimatedMarketValue >= 0 && d.estimatedMarketValue <= 500000000)) &&
+        (!('estimatedPriceMin' in d) || (d.estimatedPriceMin is number && d.estimatedPriceMin >= 0 && d.estimatedPriceMin <= 500000000)) &&
+        (!('estimatedPriceMax' in d) || (d.estimatedPriceMax is number && d.estimatedPriceMax >= 0 && d.estimatedPriceMax <= 500000000)) &&
+        (!('potentialFinanceAmount50' in d) || (d.potentialFinanceAmount50 is number && d.potentialFinanceAmount50 >= 0 && d.potentialFinanceAmount50 <= 250000000)) &&
+        (!('valuationConfidence' in d) || (d.valuationConfidence is string && d.valuationConfidence.size() <= 40)) &&
+        (!('valuationDataSource' in d) || (d.valuationDataSource is string && d.valuationDataSource.size() <= 240)) &&
+        (!('adminRemarks' in d) || (d.adminRemarks is string && d.adminRemarks.size() <= 1200)) &&
+        (!('reviewedByEmail' in d) || (d.reviewedByEmail is string && d.reviewedByEmail.size() <= 160));
+    }
+
+    function isValidPhoto(data) {
+      return data.ownerUserId is string && data.ownerUserId.size() > 0 && data.ownerUserId.size() <= 128 &&
+        data.slot in ['FRONT', 'REAR', 'SIDE', 'ODOMETER', 'ADDITIONAL'] &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 80 &&
+        data.mimeType in ['image/jpeg', 'image/png'] &&
+        data.thumbnailBase64 is string && data.thumbnailBase64.size() >= 1 && data.thumbnailBase64.size() <= 120000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /admins/{userId} {
+      allow get: if isSignedIn() && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
+    }
+
+    match /enquiries/{enquiryId} {
+      allow get: if isSignedIn() && isValidId(enquiryId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+        isValidId(enquiryId) &&
+        incoming().keys().hasAll([
+          'userId', 'referenceCode', 'customerName', 'customerPhone',
+          'financeType', 'status', 'valuationIncluded', 'existingLoanStatus',
+          'photoCount', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'referenceCode', 'customerName', 'customerPhone',
+          'customerEmail', 'customerCity', 'financeType', 'vehicleSummary',
+          'notes', 'status', 'valuationIncluded', 'existingLoanStatus',
+          'existingLoanAmount', 'existingLenderName', 'manufacturingYear',
+          'kilometresDriven', 'customerCondition', 'aiBrand', 'aiModel',
+          'aiVariant', 'aiCondition', 'aiOdometerReading', 'aiConfidence',
+          'aiNotes', 'valuationDate', 'valuationStatus', 'estimatedMarketValue',
+          'estimatedPriceMin', 'estimatedPriceMax', 'potentialFinanceAmount50',
+          'valuationConfidence', 'valuationDataSource', 'photoCount',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status in ['PENDING', 'MANUAL_VALUATION_REQUIRED'] &&
+        isValidEnquiry(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt && (
+          (existing().userId == request.auth.uid &&
+            existing().status != 'APPROVED' &&
+            existing().status != 'REJECTED' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['photoCount', 'updatedAt'])) ||
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'valuationStatus', 'estimatedMarketValue',
+            'estimatedPriceMin', 'estimatedPriceMax', 'potentialFinanceAmount50',
+            'valuationConfidence', 'valuationDataSource', 'valuationDate',
+            'aiCondition', 'adminRemarks', 'reviewedByEmail', 'updatedAt'
+          ]))
+        );
+
+      allow delete: if isSignedIn() && isValidId(enquiryId) && (
+        isAdmin() ||
+        (existing().userId == request.auth.uid && existing().status != 'APPROVED')
+      );
+
+      match /photos/{photoId} {
+        allow get: if isSignedIn() && isValidId(enquiryId) && isValidId(photoId) && (
+          existing().ownerUserId == request.auth.uid || isAdmin()
+        );
+        allow list: if isSignedIn() && (existing().ownerUserId == request.auth.uid || isAdmin());
+
+        allow create: if isSignedIn() &&
+          isValidId(enquiryId) &&
+          isValidId(photoId) &&
+          incoming().keys().hasAll(['ownerUserId', 'slot', 'label', 'mimeType', 'thumbnailBase64', 'createdAt']) &&
+          incoming().keys().hasOnly(['ownerUserId', 'slot', 'label', 'mimeType', 'thumbnailBase64', 'createdAt']) &&
+          incoming().ownerUserId == request.auth.uid &&
+          isValidPhoto(incoming()) &&
+          exists(/databases/$(database)/documents/enquiries/$(enquiryId)) &&
+          get(/databases/$(database)/documents/enquiries/$(enquiryId)).data.userId == request.auth.uid;
+
+        allow update: if false;
+
+        allow delete: if isSignedIn() && isValidId(enquiryId) && isValidId(photoId) && (
+          isAdmin() || existing().ownerUserId == request.auth.uid
+        );
+      }
+    }
+  }
+}

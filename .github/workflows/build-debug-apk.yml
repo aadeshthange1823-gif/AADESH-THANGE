@@ -21,14 +21,18 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Accept Android SDK licenses and install required SDK
+        shell: bash
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" || \
-            sdkmanager "platform-tools" "platforms;android-37.0" || true
+          SDK_BIN="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDK_BIN" ]; then
+            SDK_BIN="$(find "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1)"
+          fi
+          echo "Using sdkmanager: $SDK_BIN"
+          set +o pipefail
+          yes | "$SDK_BIN" --licenses > /dev/null || true
+          "$SDK_BIN" "platform-tools" "platforms;android-37" "build-tools;37.0.0" || \
+            "$SDK_BIN" "platform-tools" "platforms;android-37.0" || true
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4

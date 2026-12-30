@@ -63,7 +63,11 @@ jobs:
             fi
           fi
           if [ ! -f app/google-services.json ] && [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            echo "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            if printf '%s' "$GOOGLE_SERVICES_JSON" | grep -q '"project_info"'; then
+              printf '%s\n' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            else
+              printf '%s' "$GOOGLE_SERVICES_JSON" | tr -d '\r\n' | base64 -d > app/google-services.json
+            fi
           fi
           if [ ! -f .env ] && [ -f .env.example ]; then
             cp .env.example .env
@@ -72,10 +76,21 @@ jobs:
           free -h || true
           df -h . || true
           ls -lh debug.keystore
-          if [ -f app/google-services.json ]; then
-            ls -lh app/google-services.json
-          else
-            echo "WARNING: app/google-services.json is missing from the GitHub checkout! Add it to the repo or as GOOGLE_SERVICES_JSON secret."
+          if [ ! -f app/google-services.json ]; then
+            echo "ERROR: app/google-services.json is missing from the GitHub checkout!"
+            echo "Fix (choose one):"
+            echo "  1. Add a GitHub repository secret named GOOGLE_SERVICES_JSON containing the contents of app/google-services.json (Settings -> Secrets and variables -> Actions -> New repository secret)."
+            echo "  2. Or commit app/google-services.json into the app/ folder of this repository."
+            exit 1
+          fi
+          ls -lh app/google-services.json
+          if ! grep -q '"client_type"[[:space:]]*:[[:space:]]*3' app/google-services.json; then
+            echo "ERROR: app/google-services.json does not contain a Web OAuth client (client_type: 3), so default_web_client_id cannot be generated."
+            exit 1
+          fi
+          if ! grep -q 'com.aistudio.seagullfinance.qvrmzt' app/google-services.json; then
+            echo "ERROR: app/google-services.json does not contain package com.aistudio.seagullfinance.qvrmzt."
+            exit 1
           fi
 
       - name: Grant execute permission to gradlew
@@ -88,6 +103,7 @@ jobs:
           ./gradlew :app:assembleDebug \
             --no-daemon \
             --no-configuration-cache \
+            --no-build-cache \
             -Dorg.gradle.workers.max=2 \
             -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8" \
             -Dkotlin.compiler.execution.strategy=daemon 2>&1 | tee /tmp/gradle-build.log

@@ -1,0 +1,158 @@
+{
+  "project_info": {
+    "project_number": "511340602612",
+    "project_id": "gen-lang-client-0649722899",
+    "storage_bucket": "gen-lang-client-0649722899.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:511340602612:android:09b90d12ce9eaf1a9b2aa1",
+        "android_client_info": {
+          "package_name": "com.aistudio.seagullfinance.hkptmz"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "511340602612-8irqr9nvn9c52h3fjpdq1it03drcflue.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.seagullfinance.hkptmz",
+            "certificate_hash": "bd17c37f62b6616f5f1650bfbe994ff1f0068563"
+          }
+        },
+        {
+          "client_id": "511340602612-v294ob7gck7v6omhig948qfiih3n1lu5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA7y4wwNOGZpBHKyOXKvdSA1yTAk_zBDN8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "511340602612-v294ob7gck7v6omhig948qfiih3n1lu5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:511340602612:android:278e359d2dfdef4d9b2aa1",
+        "android_client_info": {
+          "package_name": "com.aistudio.seagullfinance.kxmpzq"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "511340602612-lvi6k5jcc5l3138321ffud2tpqsljm5a.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.seagullfinance.kxmpzq",
+            "certificate_hash": "9d56b354e0c302ab28c5c80b6789504ea41daeae"
+          }
+        },
+        {
+          "client_id": "511340602612-v294ob7gck7v6omhig948qfiih3n1lu5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA7y4wwNOGZpBHKyOXKvdSA1yTAk_zBDN8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "511340602612-v294ob7gck7v6omhig948qfiih3n1lu5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:511340602612:android:2276b7503ad090109b2aa1",
+        "android_client_info": {
+          "package_name": "com.aistudio.seagullfinance.qvrmzt"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "511340602612-9t8a56g45o8t9b9itemvleb6fu16hv73.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.seagullfinance.qvrmzt",
+            "certificate_hash": "a1b02408e3bc58442ff7539d5ff2f438536ffe14"
+          }
+        },
+        {
+          "client_id": "511340602612-v294ob7gck7v6omhig948qfiih3n1lu5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA7y4wwNOGZpBHKyOXKvdSA1yTAk_zBDN8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "511340602612-v294ob7gck7v6omhig948qfiih3n1lu5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:511340602612:android:0bbf841d657b44cf9b2aa1",
+        "android_client_info": {
+          "package_name": "com.aistudio.seagullfinance.sgpfmx"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "511340602612-pp6rmgco482iur0sciudlojerrqejnv7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.seagullfinance.sgpfmx",
+            "certificate_hash": "5a15d65bf6504c081a69b911af52d63eabb5c2e5"
+          }
+        },
+        {
+          "client_id": "511340602612-v294ob7gck7v6omhig948qfiih3n1lu5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA7y4wwNOGZpBHKyOXKvdSA1yTAk_zBDN8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "511340602612-v294ob7gck7v6omhig948qfiih3n1lu5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
